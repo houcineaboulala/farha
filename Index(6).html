@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FARHA</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial}body{background:#faf7f2;color:#17130e}
+header{position:sticky;top:0;background:#fff;padding:14px 5%;display:flex;justify-content:space-between;box-shadow:0 2px 12px #0001;z-index:9}
+.logo{font-size:28px;font-weight:900}.logo span{color:#b8862b}
+button{cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:16px}
+.btn{background:#17130e;color:#fff}.gold{background:#b8862b;color:#fff}.wa{background:#25d366;color:#fff}.call{background:#fff;border:2px solid #17130e}
+main{max-width:1150px;margin:auto;padding:18px}
+.search{background:#fff;padding:14px;border-radius:18px;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+h2{margin:26px 0 14px;scroll-margin-top:90px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat{height:150px;border-radius:18px;overflow:hidden;position:relative;cursor:pointer;color:#fff}
+.cat img{width:100%;height:100%;object-fit:cover}.cat b{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,#000c);font-size:20px}
+.cat.active{outline:4px solid #b8862b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #0001;cursor:pointer}
+.card img{width:100%;height:190px;object-fit:cover}.card .p{padding:15px}
+.tag{display:inline-block;background:#f3e8d2;padding:5px 9px;border-radius:20px;margin:3px;font-size:13px}
+.row{display:flex;gap:10px}.row button{flex:1}.muted{color:#777}.stars{color:#e8a317}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;overflow:auto;padding:18px}
+.box{background:#fff;max-width:680px;margin:30px auto;border-radius:20px;padding:22px}.box img{width:100%;height:260px;object-fit:cover;border-radius:14px}
+label{display:block;margin:12px 0 6px;font-weight:700}.check{display:flex;flex-wrap:wrap;gap:8px}.check label{border:1px solid #ddd;padding:9px 12px;border-radius:20px;font-weight:400}
+@media(max-width:760px){.search{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="logo">FAR<span>HA</span></div><button class="gold" onclick="openForm()">Espace prestataire</button></header>
+<main>
+<div class="search">
+<input id="q" placeholder="Rechercher">
+<select id="ville"><option>Youssoufia</option><option>Chemaia</option><option>Safi</option><option>Marrakech</option><option>Agadir</option><option>Casablanca</option><option>Rabat</option><option>El Jadida</option><option>Essaouira</option><option>Ben Guerir</option></select>
+<input id="date" type="date">
+<button class="btn" onclick="rechercher()">Rechercher</button>
+</div>
+<h2>Catégories</h2><div class="cats" id="cats"></div>
+<h2 id="title">Prestataires à Youssoufia</h2><div class="grid" id="list"></div>
+</main>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<script>
+const IMG={Traiteur:"https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",DJ:"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=900",Negafa:"https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=900","Photo & Video":"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900",Dakka:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=900",Salle:"https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900",Makeup:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900",Voiture:"https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=900"};
+const CATS=Object.keys(IMG);
+let seed=[
+{n:"Maison Wahid",c:"Negafa",v:"Youssoufia",s:["Negafa","Tkachat","Caftan","Couture traditionnelle","Traiteur","Buffet","Gateaux","Organisation mariage"],p:"Prix sur demande",tel:"+212677528020",tel2:"+212640525801",adr:"N04 rue Pipenier, Youssoufia",h:"Lundi-Samedi 11h-21h",ig:"https://www.instagram.com/negafa.maison.wahid/",ig2:"https://www.instagram.com/traiteur_wahid_youssoufia/",bio:"Negafa specialisee en mariages marocains. Compte traiteur: buffet, gateaux, caftan, couture traditionnelle.",note:0,avis:[]},
+{n:"Afrah Karim",c:"Traiteur",v:"Youssoufia",s:["Organisation monasabat","Decoration","Traiteur","Serveurs","Location materiel"],p:"Prix sur demande",tel:"+212662862202",adr:"Youssoufia - Maroc kamel",ig:"https://www.instagram.com/traiteur_afrah_karim/",bio:"Organisation et coordination de toutes les fetes et monasabat.",note:0,avis:[]},
+{n:"Traiteur Hansal",c:"Traiteur",v:"Youssoufia",s:["Traiteur"],p:"Prix sur demande",tel:"",adr:"Youssoufia",note:0,avis:[]},
+{n:"Ettalby Tariq",c:"Traiteur",v:"Youssoufia",s:["Traiteur"],p:"Prix sur demande",tel:"",adr:"Youssoufia",note:0,avis:[]},
+{n:"DJ Hanan",c:"DJ",v:"Youssoufia",s:["DJ"],p:"Prix sur demande",tel:"",adr:"Youssoufia",note:0,avis:[]},
+{n:"Karima Qarnouf Photography",c:"Photo & Video",v:"Youssoufia",s:["Photo mariage","Shooting","Video"],p:"Prix sur demande",tel:"+212610619666",tel2:"+212676474447",adr:"Youssoufia",ig:"https://www.instagram.com/karima_qarnouf_photography/",bio:"Photography, mariage, shooting, video.",note:0,avis:[]},
+{n:"Studyou",c:"Photo & Video",v:"Youssoufia",s:["Photo"],p:"Prix sur demande",tel:"+212762500537",adr:"N13 Rue Tetouan, Youssoufia",h:"Lundi-Samedi 9h-21h",note:0,avis:[]},
+{n:"Negafa Amal Youssoufia",c:"Negafa",v:"Youssoufia",s:["Negafa","Makeup","Coiffure","Caftan"],p:"Prix sur demande",tel:"+212603752914",adr:"Youssoufia",ig:"https://www.instagram.com/negafaamalyoussoufia/",bio:"Makeup, coiffure, negafa.",note:0,avis:[]},
+{n:"Ikhlass Beauty Center",c:"Makeup",v:"Youssoufia",s:["Makeup","Hairstyle","Onglerie","Esthetique","Coiffure"],p:"Prix sur demande",tel:"+212763097396",adr:"Youssoufia",ig:"https://www.instagram.com/ikhlass_beauty_center/",bio:"Makeup artiste, hairstyle, onglerie, esthetique.",note:0,avis:[]},
+{n:"Salle des fetes OCP",c:"Salle",v:"Youssoufia",s:["Salle"],p:"Prix sur demande",tel:"",adr:"Complexe Minier, Youssoufia",photo:"https://morocvia.com/assets/images/youssoufia-promenade.webp",note:0,avis:[]}
+];
+let mine=[];try{mine=JSON.parse(localStorage.getItem("farha3")||"[]")}catch(e){}
+let data=[...mine,...seed],cat="";
+function save(){localStorage.setItem("farha3",JSON.stringify(data.filter(x=>x.mine)))}
+cats.innerHTML=CATS.map(c=>`<div class="cat" data-c="${c}" onclick="pick('${c}')"><img src="${IMG[c]}"><b>${c}</b></div>`).join("");
+function goList(){document.getElementById("title").scrollIntoView({behavior:"smooth"})}
+function pick(c){cat=cat==c?"":c;document.querySelectorAll(".cat").forEach(e=>e.classList.toggle("active",e.dataset.c==cat));render();goList()}
+function rechercher(){render();goList()}
+function stars(n){return n?"★★★★★ "+n:"Nouveau - aucun avis"}
+function render(){
+ let qv=document.getElementById("q").value.trim().toLowerCase(),v=document.getElementById("ville").value;
+ let norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ title.textContent=qv?"Resultats: "+qv:"Prestataires a "+v+(cat?" - "+cat:"");
+ let r=data.filter(x=>(qv||x.v==v)&&(!cat||x.c==cat)&&(!qv||norm(x.n+" "+x.c+" "+x.v+" "+x.s.join(" ")).includes(norm(qv))));
+ list.innerHTML=r.length?r.map(x=>{let i=data.indexOf(x);return `<div class="card" onclick="profil(${i})"><img src="${x.photo||IMG[x.c]}"><div class="p"><h3>${x.n}</h3><p class="muted">${x.c} - ${x.v}</p><p class="stars">${stars(x.note)}</p><p>${x.s.map(s=>`<span class="tag">${s}</span>`).join("")}</p><p><b>${x.p}</b></p><br><div class="row"><button class="call" onclick="event.stopPropagation();appel('${x.tel}')">Appeler</button><button class="wa" onclick="event.stopPropagation();wa('${x.tel}','${x.n}')">WhatsApp</button></div></div></div>`}).join(""):`<p>Aucun prestataire. <button class="gold" onclick="openForm()">S'inscrire</button></p>`;
+}
+function appel(t){t?location.href="tel:"+t:alert("Numero pas encore ajoute")}
+function wa(t,n){t?open("https://wa.me/"+t.replace(/\D/g,"")+"?text="+encodeURIComponent("Salam "+n+", bghit nstafser 3la monasaba")):alert("Numero pas encore ajoute")}
+function profil(i){let x=data[i];show(`<img src="${x.photo||IMG[x.c]}"><h2>${x.n}</h2><p class="muted">${x.c} - ${x.v}</p><p class="stars">${stars(x.note)}</p>
+${x.bio?`<p>${x.bio}</p><br>`:""}
+${x.adr?`<p>Adresse: ${x.adr} - <a target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.n+" "+x.adr)}">Itineraire</a></p>`:""}
+${x.tel?`<p>Tel: <a href="tel:${x.tel}">${x.tel}</a></p>`:"<p class='muted'>Numero pas encore ajoute</p>"}
+${x.tel2?`<p>Tel 2: <a href="tel:${x.tel2}">${x.tel2}</a></p>`:""}
+${x.h?`<p>Horaires: ${x.h}</p>`:""}
+${x.ig?`<br><a target="_blank" href="${x.ig}"><button class="gold" style="width:100%">Chouf tsawer dyalo f Instagram</button></a><br>`:""}
+${x.ig2?`<br><a target="_blank" href="${x.ig2}"><button class="gold" style="width:100%">Instagram traiteur - tsawer</button></a><br>`:""}
+<h3>Services</h3><p>${x.s.map(s=>`<span class="tag">✓ ${s}</span>`).join("")}</p><p><b>${x.p}</b></p>
+<h3>Avis</h3>${x.avis.length?x.avis.map(a=>`<p>⭐ ${a}</p>`).join(""):"<p class='muted'>Aucun avis.</p>"}
+<label>Votre avis</label><input id="avis" placeholder="Avis"><br>
+<div class="row"><button class="btn" onclick="addAvis(${i})">Publier l'avis</button><button class="wa" onclick="wa('${x.tel}','${x.n}')">WhatsApp</button></div>
+<br><button onclick="closeM()">Fermer</button>`)}
+function addAvis(i){let a=document.getElementById("avis").value;if(!a)return;data[i].avis.push(a);data[i].note=5;profil(i);render()}
+function openForm(){show(`<h2>Inscription prestataire</h2>
+<label>Nom</label><input id="fn"><label>Categorie</label><select id="fc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
+<label>Ville</label><select id="fv"><option>Youssoufia</option><option>Chemaia</option><option>Safi</option><option>Marrakech</option><option>Agadir</option><option>Casablanca</option><option>Rabat</option><option>El Jadida</option></select>
+<label>Telephone / WhatsApp</label><input id="ft" placeholder="06...">
+<label>Prix a partir de</label><input id="fp" placeholder="Ex: 2000 DH">
+<label>Instagram</label><input id="fig" placeholder="https://instagram.com/...">
+<label>Photo (lien)</label><input id="fphoto" placeholder="https://...jpg">
+<label>Services</label><div class="check">${["Makla","Tkachat","Costimat rjal","Decoration","DJ","Negafa","Photo","Dakka","Salle","Makeup"].map(s=>`<label><input type="checkbox" class="fs" value="${s}"> ${s}</label>`).join("")}</div>
+<br><button class="gold" style="width:100%" onclick="inscrire()">S'inscrire</button><br><br><button onclick="closeM()">Fermer</button>`)}
+function inscrire(){let s=[...document.querySelectorAll(".fs:checked")].map(e=>e.value);
+data.unshift({mine:1,n:fn.value,c:fc.value,v:fv.value,s:s.length?s:[fc.value],p:fp.value||"Prix sur demande",tel:ft.value,ig:fig.value,photo:fphoto.value,adr:fv.value,note:0,avis:[]});
+save();closeM();document.getElementById("ville").value=fv.value;cat="";render();goList();alert("Inscription reussie")}
+function show(h){box.innerHTML=h;modal.style.display="block"}
+function closeM(){modal.style.display="none"}
+modal.onclick=e=>{if(e.target==modal)closeM()};
+ville.onchange=()=>{render();goList()};
+q.onkeydown=e=>{if(e.key=="Enter")rechercher()};
+render();
+</script></body></html>
