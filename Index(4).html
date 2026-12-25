@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QAREN — Ina centre ynasseb weldek?</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}body{background:#f6f8fc;color:#0f1e3a}
+header{position:sticky;top:0;background:#fff;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0001;z-index:9}
+.logo{font-size:28px;font-weight:900;color:#123a7a}.logo span{color:#ff7a1a}
+button{cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:16px}
+.btn{background:#123a7a;color:#fff}.orange{background:#ff7a1a;color:#fff}.wa{background:#25d366;color:#fff}.call{background:#fff;border:2px solid #123a7a}.ghost{background:#eef3fb;color:#123a7a}
+main{max-width:1100px;margin:auto;padding:18px}
+.hero{background:linear-gradient(135deg,#123a7a,#1d5bbf);color:#fff;border-radius:24px;padding:34px 24px;text-align:center}
+.hero h1{font-size:34px;line-height:1.25}.hero p{opacity:.9;margin:12px 0 20px;font-size:18px}
+.hero button{font-size:19px;padding:16px 28px}
+.quiz{background:#fff;border-radius:20px;padding:24px;margin-top:18px;box-shadow:0 4px 20px #0001;display:none}
+.quiz h2{font-size:24px;margin-bottom:6px}.step{color:#ff7a1a;font-weight:800}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opt{border:2px solid #dbe5f3;background:#fff;border-radius:16px;padding:20px;font-size:18px;text-align:left}
+.opt:hover,.opt.sel{border-color:#ff7a1a;background:#fff4ec}
+.bar{height:8px;background:#e6edf7;border-radius:99px;margin:14px 0}.bar i{display:block;height:100%;background:#ff7a1a;border-radius:99px;transition:.3s}
+.search{background:#fff;padding:14px;border-radius:18px;display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:18px;box-shadow:0 4px 20px #0001}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;background:#fff}
+h2.sec{margin:28px 0 14px;font-size:25px;scroll-margin-top:90px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0001;cursor:pointer;position:relative}
+.match{position:absolute;top:14px;right:14px;background:#ff7a1a;color:#fff;font-weight:900;border-radius:99px;padding:6px 12px}
+.card h3{font-size:20px;margin-bottom:6px;padding-right:70px}
+.tag{display:inline-block;background:#eef3fb;color:#123a7a;padding:5px 9px;border-radius:20px;margin:3px;font-size:13px;font-weight:700}
+.muted{color:#667}.stars{color:#e8a317;font-size:18px}.why{background:#fff4ec;border-radius:12px;padding:10px;margin:10px 0;font-size:14px}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;overflow:auto;padding:18px}
+.box{background:#fff;max-width:720px;margin:26px auto;border-radius:20px;padding:24px}
+label{display:block;margin:12px 0 6px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:14px}td,th{border:1px solid #e3eaf4;padding:12px;text-align:left}th{background:#123a7a;color:#fff}
+.cmpbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f1e3a;color:#fff;padding:12px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:15;box-shadow:0 8px 30px #0004}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.search{grid-template-columns:1fr}.hero h1{font-size:27px}}
+</style></head><body>
+<header><div class="logo">QA<span>REN</span></div><button class="orange" onclick="openForm()">Centre? S'inscrire</button></header>
+<main>
+<section class="hero">
+<h1>Weldك bghiti dakhlo centre...<br>w ma3arafch ina wahed?</h1>
+<p>Jawb 3la 4 as2ila, w ghadi ngolo lik ina centre ynasseb weldek, w 3lach.</p>
+<button class="orange" onclick="startQuiz()">Bda lquiz — 30 taniya</button>
+</section>
+
+<section class="quiz" id="quiz"></section>
+
+<div class="search">
+<input id="q" placeholder="Rechercher: anglais, maths, centre...">
+<select id="mat"><option value="">Ga3 matières</option><option>Anglais</option><option>Français</option><option>Maths</option><option>Physique</option><option>SVT</option><option>IELTS</option></select>
+<button class="btn" onclick="rechercher()">Rechercher</button>
+</div>
+
+<h2 class="sec" id="title">Centres f Youssoufia</h2>
+<div class="grid" id="list"></div>
+</main>
+
+<div class="cmpbar" id="cmpbar"><span id="cmptxt"></span><button class="orange" onclick="compare()">9aren daba</button><button class="ghost" onclick="cmp=[];updCmp()">X</button></div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
+<script>
+let seed=[
+{n:"BEN ELITE Institut",mat:["Anglais","Français","IELTS"],niv:["Primaire","Collège","Lycée","Kbir"],hay:"Centre ville",tel:"+212701020224",bio:"Langues + IELTS, partenaire British Council. Enfants w kbar.",note:0,avis:[]},
+{n:"Markaz Assalam",mat:["Anglais"],niv:["Primaire","Collège","Lycée","Kbir"],hay:"Hay Hassani",tel:"+212678690214",bio:"Anglais A1 hta C1, programme Cambridge, enfants.",note:0,avis:[]},
+{n:"Centre Assil",mat:["Anglais","Français","Maths","Physique"],niv:["Primaire","Collège","Lycée"],hay:"Hay Hassani",tel:"+212714176573",bio:"Langues + soutien scolaire.",note:0,avis:[]},
+{n:"Digital Space Education",mat:["Anglais","IELTS"],niv:["Collège","Lycée","Kbir"],hay:"Centre ville",tel:"",bio:"Anglais + préparation IELTS.",note:0,avis:[]},
+{n:"Centre El Hidaya",mat:["Maths","Physique","Français","SVT"],niv:["Primaire","Collège","Lycée"],hay:"Raya",tel:"+212762500564",bio:"Soutien: maths, physique, français, SVT. 9rib Omar El Khayam.",note:0,avis:[]},
+{n:"DAVANTI Centre Soutien",mat:["Maths","Physique"],niv:["Collège"],hay:"Raya",tel:"+212669436464",bio:"Maths/physique collège. 2 séances + 1 gratuite. Rue Smara 94.",note:0,avis:[]},
+{n:"DDS Center",mat:["Maths","Physique","SVT","Français","Anglais"],niv:["Primaire","Collège","Lycée","Kbir"],hay:"Centre ville",tel:"",bio:"Soutien ga3 matières, primaire hta post-bac.",note:0,avis:[]},
+{n:"Prof Hamza",mat:["Maths","Physique"],niv:["Collège","Lycée"],hay:"Raya",tel:"+212710055167",bio:"Maths/physique 1AC-3AC w 1BAC-2BAC, petits groupes.",note:0,avis:[]},
+{n:"Rachid Elaousli",mat:["Maths","Physique"],niv:["Collège"],hay:"Takadoum",tel:"+212671313614",bio:"Maths/physique collège, +10 ans expérience. Rue Brahim Roudani.",note:0,avis:[]}
+];
+let mine=[];try{mine=JSON.parse(localStorage.getItem("qaren1")||"[]")}catch(e){}
+let data=[...mine,...seed],cmp=[],answers={},scores=null,quizDone=false;
+function save(){localStorage.setItem("qaren1",JSON.stringify(data.filter(x=>x.mine)))}
+const QS=[
+{k:"niv",q:"Weldك f ina niveau?",o:["Primaire","Collège","Lycée","Kbir bgha logha"]},
+{k:"mat",q:"Achno bghiti lih?",o:["Anglais","Français","Maths","Physique","Moraja3a kamla","IELTS"]},
+{k:"goal",q:"Achno lhadaf?",o:["Yzid no9ta","Ynajjah f examen","Ytkalam b logha","Ywjad IELTS"]},
+{k:"hay",q:"Ina hay 9rib lik?",o:["Hay Hassani","Takadoum","Raya","Centre ville","Mahemch"]}
+];
+let step=0;
+function startQuiz(){step=0;answers={};quiz.style.display="block";quiz.scrollIntoView({behavior:"smooth"});showQ()}
+function showQ(){let s=QS[step];quiz.innerHTML=`<span class="step">Soual ${step+1} / 4</span><div class="bar"><i style="width:${(step+1)*25}%"></i></div><h2>${s.q}</h2><div class="opts">${s.o.map(o=>`<button class="opt" onclick="ans('${s.k}','${o}')">${o}</button>`).join("")}</div>${step?`<br><button class="ghost" onclick="step--;showQ()">← Rja3</button>`:""}`}
+function ans(k,v){answers[k]=v;if(step<3){step++;showQ()}else finishQuiz()}
+function score(x){let sc=40,why=[];
+ let niv=answers.niv=="Kbir bgha logha"?"Kbir":answers.niv;
+ if(x.niv.includes(niv)){sc+=25;why.push("Kay9arri niveau dyal weldek: "+answers.niv)}
+ if(answers.mat=="Moraja3a kamla"){if(x.mat.length>=3){sc+=20;why.push("3ando moraja3a kamla: "+x.mat.join(", "))}}
+ else if(x.mat.includes(answers.mat)){sc+=25;why.push("Kay9arri "+answers.mat+" bصح")}
+ if(answers.goal=="Ywjad IELTS"&&x.mat.includes("IELTS")){sc+=10;why.push("Kaywjad l IELTS")}
+ if(answers.goal=="Ytkalam b logha"&&x.mat.includes("Anglais")){sc+=5;why.push("Mzyan l logha w tkalam")}
+ if(answers.hay!="Mahemch"&&x.hay==answers.hay){sc+=10;why.push("9rib lik: "+x.hay)}
+ return{sc:Math.min(sc,98),why}}
+function finishQuiz(){quizDone=true;scores=data.map(x=>({x,...score(x)})).sort((a,b)=>b.sc-a.sc);
+ quiz.innerHTML=`<h2>✅ Salina! Hado ahsan centres l weldek</h2><p class="muted">${answers.niv} • ${answers.mat} • ${answers.goal} • ${answers.hay}</p><br><button class="orange" onclick="startQuiz()">3awd lquiz</button>`;
+ title.textContent="Résultat dyal lquiz — mratbin lik";
+ list.innerHTML=scores.map(s=>card(s.x,s)).join("");
+ goList()}
+function card(x,s){let i=data.indexOf(x);return `<div class="card" onclick="profil(${i})">
+${s?`<span class="match">${s.sc}%</span>`:""}
+<h3>${x.n}</h3><p class="muted">📍 ${x.hay}, Youssoufia</p>
+<p class="stars">${x.note?"★★★★★ "+x.note:"Nouveau — aucun avis"}</p>
+<p>${x.mat.map(m=>`<span class="tag">${m}</span>`).join("")}</p>
+<p class="muted">${x.niv.join(" • ")}</p>
+${s&&s.why.length?`<div class="why">${s.why.map(w=>"✓ "+w).join("<br>")}</div>`:""}
+${s?`<div class="row"><button class="wa" onclick="event.stopPropagation();essai('${x.tel}','${x.n}')">Séance d'essai WhatsApp</button></div>
+<div class="row"><button class="call" onclick="event.stopPropagation();appel('${x.tel}')">Appeler</button>
+<button class="ghost" onclick="event.stopPropagation();addCmp(${i})">+ 9aren</button></div>`
+:`<div class="row"><button class="orange" onclick="event.stopPropagation();startQuiz()">Chouf wach ynasseb weldek</button>
+<button class="ghost" onclick="event.stopPropagation();addCmp(${i})">+ 9aren</button></div>`}</div>`}
+function render(){let qv=q.value.trim().toLowerCase(),m=mat.value;
+ let norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ let r=data.filter(x=>(!m||x.mat.includes(m))&&(!qv||norm(x.n+" "+x.hay+" "+x.mat.join(" ")).includes(norm(qv))));
+ title.textContent=qv||m?"Résultats":"Centres f Youssoufia";
+ list.innerHTML=r.length?r.map(x=>card(x)).join(""):`<p>Aucun centre. <button class="orange" onclick="openForm()">S'inscrire</button></p>`}
+function goList(){title.scrollIntoView({behavior:"smooth"})}
+function rechercher(){render();goList()}
+function appel(t){t?location.href="tel:"+t:alert("Numéro pas encore ajouté")}
+function essai(t,n){if(!t)return alert("Numéro pas encore ajouté");
+ let msg=`Salam ${n}, bghit nhjez séance d'essai l weldi`+(answers.niv?` (${answers.niv}, ${answers.mat})`:"")+`. Achno les horaires?`;
+ open("https://wa.me/"+t.replace(/\D/g,"")+"?text="+encodeURIComponent(msg))}
+function addCmp(i){if(!cmp.includes(i))cmp.push(i);if(cmp.length>2)cmp.shift();updCmp()}
+function updCmp(){cmpbar.style.display=cmp.length?"flex":"none";cmptxt.textContent=cmp.map(i=>data[i].n).join(" vs ")+(cmp.length<2?" — zid wahed akhor":"")}
+function compare(){if(cmp.length<2)return alert("Khtar jouj centres bach t9aren");
+ let[a,b]=cmp.map(i=>data[i]);
+ show(`<h2>9aren binathom</h2><table><tr><th></th><th>${a.n}</th><th>${b.n}</th></tr>
+ <tr><td><b>Matières</b></td><td>${a.mat.join(", ")}</td><td>${b.mat.join(", ")}</td></tr>
+ <tr><td><b>Niveaux</b></td><td>${a.niv.join(", ")}</td><td>${b.niv.join(", ")}</td></tr>
+ <tr><td><b>Hay</b></td><td>${a.hay}</td><td>${b.hay}</td></tr>
+ <tr><td><b>Téléphone</b></td><td>${quizDone?(a.tel||"-"):"🔒 Men ba3d lquiz"}</td><td>${quizDone?(b.tel||"-"):"🔒 Men ba3d lquiz"}</td></tr>
+ <tr><td><b>Avis</b></td><td>${a.note||"Aucun"}</td><td>${b.note||"Aucun"}</td></tr></table>
+ ${quizDone?`<div class="row"><button class="wa" onclick="essai('${a.tel}','${a.n}')">${a.n}</button>
+ <button class="wa" onclick="essai('${b.tel}','${b.n}')">${b.n}</button></div>`
+ :`<div class="row"><button class="orange" onclick="closeM();startQuiz()">Dir lquiz bach tchouf numra</button></div>`}
+ <br><button onclick="closeM()">Fermer</button>`)}
+function profil(i){let x=data[i];show(`<h2>${x.n}</h2><p class="muted">📍 ${x.hay}, Youssoufia · <a target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.n+" Youssoufia")}">Itinéraire</a></p>
+<p class="stars">${x.note?"★★★★★ "+x.note:"Nouveau — aucun avis"}</p><br><p>${x.bio||""}</p>
+<h3 style="margin:16px 0 8px">Matières</h3><p>${x.mat.map(m=>`<span class="tag">✓ ${m}</span>`).join("")}</p>
+<h3 style="margin:16px 0 8px">Niveaux</h3><p>${x.niv.map(m=>`<span class="tag">${m}</span>`).join("")}</p>
+${quizDone?(x.tel?`<p style="margin-top:14px">📞 <a href="tel:${x.tel}">${x.tel}</a></p>`:"<p class='muted'>Numéro pas encore ajouté</p>"):`<div class="why">🔒 Numra w WhatsApp kaytbano men ba3d lquiz, bach n3arfo wach had centre ynasseb weldek bصح.</div>`}
+<h3 style="margin:16px 0 8px">Avis dyal walidin</h3>${x.avis.length?x.avis.map(a=>`<p>⭐ ${a}</p>`).join(""):"<p class='muted'>Aucun avis pour le moment.</p>"}
+<label>Avis dyalek</label><input id="avis" placeholder="Kifach kant lkhidma?"><br>
+<div class="row"><button class="btn" onclick="addAvis(${i})">Publier l'avis</button>
+${quizDone?`<button class="wa" onclick="essai('${x.tel}','${x.n}')">Séance d'essai</button>`:`<button class="orange" onclick="closeM();startQuiz()">Dir lquiz — 30 taniya</button>`}</div>
+<br><button onclick="closeM()">Fermer</button>`)}
+function addAvis(i){let a=document.getElementById("avis").value;if(!a)return;data[i].avis.push(a);data[i].note=5;profil(i);render()}
+function openForm(){show(`<h2>Inscription centre</h2>
+<label>Nom dyal centre</label><input id="fn">
+<label>Hay</label><select id="fh"><option>Hay Hassani</option><option>Takadoum</option><option>Raya</option><option>Centre ville</option></select>
+<label>Téléphone / WhatsApp</label><input id="ft" placeholder="06...">
+<label>Matières</label><div>${["Anglais","Français","Maths","Physique","SVT","IELTS"].map(m=>`<label style="display:inline-block;margin:4px"><input type="checkbox" class="fm" value="${m}"> ${m}</label>`).join("")}</div>
+<label>Niveaux</label><div>${["Primaire","Collège","Lycée","Kbir"].map(m=>`<label style="display:inline-block;margin:4px"><input type="checkbox" class="fniv" value="${m}"> ${m}</label>`).join("")}</div>
+<br><button class="orange" style="width:100%" onclick="inscrire()">S'inscrire</button><br><br><button onclick="closeM()">Fermer</button>`)}
+function inscrire(){let m=[...document.querySelectorAll(".fm:checked")].map(e=>e.value);
+ let nv=[...document.querySelectorAll(".fniv:checked")].map(e=>e.value);
+ data.unshift({mine:1,n:fn.value,mat:m.length?m:["Anglais"],niv:nv.length?nv:["Collège"],hay:fh.value,tel:ft.value,bio:"",note:0,avis:[]});
+ save();closeM();render();goList();alert("Inscription réussie")}
+function show(h){box.innerHTML=h;modal.style.display="block"}
+function closeM(){modal.style.display="none"}
+modal.onclick=e=>{if(e.target==modal)closeM()};
+mat.onchange=()=>{render();goList()};
+q.onkeydown=e=>{if(e.key=="Enter")rechercher()};
+render();
+</script></body></html>
